@@ -1,108 +1,54 @@
 "use client"
-import React, { useState, useEffect } from 'react';
-import { ShoppingCart, User, Package, TrendingUp, Bell, Settings, Search, Filter, LogOut, Home, FileText, BarChart3, Users, ClipboardList, CheckCircle, DollarSign, Moon, Sun, Monitor, Eye, Plus, Printer, RefreshCw, CreditCard, QrCode, Star, Lock, Clock, Edit, Trash2, X, Check, AlertCircle, ArrowLeft, ShoppingBag, Receipt } from 'lucide-react';
+import React, { useState } from 'react';
+import { User, Package, TrendingUp, Bell, Settings, Search, Filter, LogOut, FileText, BarChart3, Users, ClipboardList, CheckCircle, DollarSign, Eye, Plus, Printer, RefreshCw, Clock, Edit, Trash2, ArrowLeft, AlertCircle, QrCode, CreditCard, ShoppingCart } from 'lucide-react';
 
-// Define TypeScript interfaces
+// Types
 interface User {
   name: string;
-  role: 'admin' | 'user';
+  role: 'admin';
   id: string;
+  phone?: string;
+  email?: string;
+  class?: string;
 }
 
 interface Product {
   id: number;
+  code: string;
   name: string;
   price: number;
+  buyPrice: number;
   category: string;
   stock: number;
+  expiryDate: string;
   image: string;
 }
 
-interface FormData {
-  kode: string;
-  nama: string;
-  kategori: string;
+interface Transaction {
+  id: string;
+  date: string;
+  customer: string;
+  total: number;
+  status: 'pending' | 'completed' | 'cancelled';
+  paymentMethod: 'cash' | 'qris';
+  items: { name: string; qty: number; price: number }[];
 }
 
-interface MenuItem {
-  icon: React.FC<React.SVGProps<SVGSVGElement>>;
-  label: string;
-  page: string;
-  color: string;
+interface Activity {
+  id: string;
+  admin: string;
+  action: string;
+  timestamp: string;
 }
 
-// Komponen Layout
-const Layout: React.FC<{ 
-  children: React.ReactNode; 
-  user: User | null; 
-  onLogout: () => void 
-}> = ({ children, user, onLogout }) => {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
-
-  return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gradient-to-br from-blue-50 to-cyan-50'} transition-colors duration-300`} 
-         style={{ fontSize: fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px' }}>
-      {children}
-    </div>
-  );
-};
-
-// Komponen Navbar
-const Navbar: React.FC<{ 
-  user: User | null; 
-  onLogout: () => void; 
-  onNavigate: (page: string) => void 
-}> = ({ user, onLogout, onNavigate }) => {
-  return (
-    <nav className="bg-gradient-to-r from-blue-400 to-cyan-400 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <ShoppingCart className="h-8 w-8 text-white mr-3" />
-            <span className="text-2xl font-bold text-white">Koperasi Sekolah</span>
-          </div>
-          <div className="flex items-center space-x-4">
-            {user && (
-              <>
-                <button onClick={() => onNavigate(user.role === 'admin' ? 'admin-home' : 'catalog')} 
-                        className="text-white hover:bg-blue-500 px-3 py-2 rounded-md transition">
-                  <Home className="h-5 w-5" />
-                </button>
-                {user.role === 'admin' && (
-                  <button onClick={() => onNavigate('notifications')} 
-                          className="text-white hover:bg-blue-500 px-3 py-2 rounded-md transition relative">
-                    <Bell className="h-5 w-5" />
-                    <span className="absolute top-0 right-0 bg-red-500 text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
-                  </button>
-                )}
-                <button onClick={() => onNavigate('settings')} 
-                        className="text-white hover:bg-blue-500 px-3 py-2 rounded-md transition">
-                  <Settings className="h-5 w-5" />
-                </button>
-                <span className="text-white font-medium">{user.name}</span>
-                <button onClick={onLogout} 
-                        className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition flex items-center">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Keluar
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </nav>
-  );
-};
-
-// 1. Halaman Login Admin - Ryo
+// Login Component
 const LoginAdmin: React.FC<{ onLogin: (user: User) => void }> = ({ onLogin }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const handleSubmit = () => {
     if (username && password) {
-      onLogin({ name: username, role: 'admin', id: '1' });
+      onLogin({ name: username, role: 'admin', id: '1', email: 'admin@koperasi.sch.id' });
     }
   };
 
@@ -110,11 +56,11 @@ const LoginAdmin: React.FC<{ onLogin: (user: User) => void }> = ({ onLogin }) =>
     <div className="min-h-screen bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="bg-blue-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-blue-500 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
             <User className="h-10 w-10 text-white" />
           </div>
           <h2 className="text-3xl font-bold text-gray-800">Login Admin</h2>
-          <p className="text-gray-600 mt-2">Masuk ke dashboard admin</p>
+          <p className="text-gray-600 mt-2">Sistem Koperasi Sekolah</p>
         </div>
         <div className="space-y-6">
           <div>
@@ -123,7 +69,7 @@ const LoginAdmin: React.FC<{ onLogin: (user: User) => void }> = ({ onLogin }) =>
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="Masukkan username"
             />
           </div>
@@ -134,13 +80,13 @@ const LoginAdmin: React.FC<{ onLogin: (user: User) => void }> = ({ onLogin }) =>
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleSubmit()}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               placeholder="Masukkan password"
             />
           </div>
           <button
             onClick={handleSubmit}
-            className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-3 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition font-semibold shadow-lg"
+            className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-3 rounded-lg hover:from-blue-600 hover:to-cyan-600 transition font-semibold shadow-lg"
           >
             Masuk
           </button>
@@ -150,24 +96,60 @@ const LoginAdmin: React.FC<{ onLogin: (user: User) => void }> = ({ onLogin }) =>
   );
 };
 
-// 13. Halaman Beranda Admin - Putra dan Raffi
+// Navbar Component
+const Navbar: React.FC<{ user: User | null; onLogout: () => void; onNavigate: (page: string) => void }> = ({ user, onLogout, onNavigate }) => {
+  if (!user) return null;
+
+  return (
+    <nav className="bg-white shadow-lg">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex justify-between items-center h-16">
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => onNavigate('home')}>
+            <ShoppingCart className="h-8 w-8 text-blue-500" />
+            <span className="text-xl font-bold text-gray-800">Admin Koperasi</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <button onClick={() => onNavigate('notifications')} className="p-2 hover:bg-gray-100 rounded-full relative">
+              <Bell className="h-6 w-6 text-gray-600" />
+              <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+            </button>
+            <button onClick={() => onNavigate('settings')} className="p-2 hover:bg-gray-100 rounded-full">
+              <Settings className="h-6 w-6 text-gray-600" />
+            </button>
+            <div className="flex items-center gap-2 ml-4">
+              <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                <User className="h-6 w-6 text-white" />
+              </div>
+              <span className="font-medium text-gray-700">{user.name}</span>
+            </div>
+            <button onClick={onLogout} className="ml-2 p-2 hover:bg-red-100 rounded-full text-red-600">
+              <LogOut className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+// Dashboard Home
 const AdminHome: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const menuItems: MenuItem[] = [
-    { icon: Package, label: 'Lihat Denah', page: 'denah', color: 'from-blue-400 to-cyan-400' },
-    { icon: Plus, label: 'Input Barang', page: 'input-barang', color: 'from-green-400 to-emerald-400' },
-    { icon: Printer, label: 'Cetak Stok', page: 'cetak-stok', color: 'from-purple-400 to-pink-400' },
-    { icon: Edit, label: 'Input Detail', page: 'input-detail', color: 'from-orange-400 to-red-400' },
-    { icon: ClipboardList, label: 'Stok Tersedia', page: 'stok-tersedia', color: 'from-indigo-400 to-blue-400' },
-    { icon: AlertCircle, label: 'Stok Habis', page: 'stok-habis', color: 'from-red-400 to-pink-400' },
-    { icon: FileText, label: 'Riwayat Transaksi', page: 'riwayat-admin', color: 'from-teal-400 to-cyan-400' },
-    { icon: Eye, label: 'Cek Transaksi', page: 'cek-transaksi', color: 'from-yellow-400 to-orange-400' },
-    { icon: RefreshCw, label: 'Restok Barang', page: 'restok', color: 'from-lime-400 to-green-400' },
-    { icon: DollarSign, label: 'Cek Pembayaran', page: 'cek-pembayaran', color: 'from-emerald-400 to-teal-400' },
-    { icon: CheckCircle, label: 'Konfirmasi Selesai', page: 'konfirmasi', color: 'from-green-500 to-emerald-500' },
-    { icon: BarChart3, label: 'Laporan Penjualan', page: 'laporan', color: 'from-blue-500 to-indigo-500' },
-    { icon: Users, label: 'Kelola Akun', page: 'kelola-akun', color: 'from-purple-500 to-pink-500' },
-    { icon: Clock, label: 'Riwayat Aktivitas', page: 'riwayat-aktivitas', color: 'from-gray-400 to-gray-600' },
-    { icon: Edit, label: 'Modifikasi Data', page: 'modifikasi-admin', color: 'from-cyan-400 to-blue-500' },
+  const menuItems = [
+    { icon: Package, label: 'Lihat Denah', page: 'denah', color: 'from-blue-500 to-cyan-500' },
+    { icon: Plus, label: 'Input Barang', page: 'input-barang', color: 'from-green-500 to-emerald-500' },
+    { icon: Printer, label: 'Cetak Stok', page: 'cetak-stok', color: 'from-purple-500 to-pink-500' },
+    { icon: Edit, label: 'Input Detail', page: 'input-detail', color: 'from-orange-500 to-red-500' },
+    { icon: ClipboardList, label: 'Stok Tersedia', page: 'stok-tersedia', color: 'from-indigo-500 to-blue-500' },
+    { icon: AlertCircle, label: 'Stok Habis', page: 'stok-habis', color: 'from-red-500 to-pink-500' },
+    { icon: FileText, label: 'Riwayat Transaksi', page: 'riwayat-transaksi', color: 'from-teal-500 to-cyan-500' },
+    { icon: Eye, label: 'Cek Transaksi', page: 'cek-transaksi', color: 'from-yellow-500 to-orange-500' },
+    { icon: RefreshCw, label: 'Restok Barang', page: 'restok', color: 'from-lime-500 to-green-500' },
+    { icon: DollarSign, label: 'Cek Pembayaran', page: 'cek-pembayaran', color: 'from-emerald-500 to-teal-500' },
+    { icon: CheckCircle, label: 'Konfirmasi Selesai', page: 'konfirmasi', color: 'from-green-600 to-emerald-600' },
+    { icon: BarChart3, label: 'Laporan Penjualan', page: 'laporan', color: 'from-blue-600 to-indigo-600' },
+    { icon: Users, label: 'Kelola Akun', page: 'kelola-akun', color: 'from-purple-600 to-pink-600' },
+    { icon: Clock, label: 'Riwayat Aktivitas', page: 'riwayat-aktivitas', color: 'from-gray-500 to-gray-700' },
+    { icon: Edit, label: 'Modifikasi Data', page: 'modifikasi-data', color: 'from-cyan-500 to-blue-600' },
   ];
 
   return (
@@ -175,8 +157,34 @@ const AdminHome: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigat
       <div className="max-w-7xl mx-auto">
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-6">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">Dashboard Admin</h1>
-          <p className="text-gray-600">Kelola koperasi sekolah dengan mudah</p>
+          <p className="text-gray-600">Kelola koperasi sekolah dengan mudah dan efisien</p>
         </div>
+        
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div className="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl p-6 text-white">
+            <Package className="h-8 w-8 mb-2 opacity-80" />
+            <p className="text-sm opacity-90">Total Produk</p>
+            <p className="text-3xl font-bold">156</p>
+          </div>
+          <div className="bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl p-6 text-white">
+            <DollarSign className="h-8 w-8 mb-2 opacity-80" />
+            <p className="text-sm opacity-90">Transaksi Hari Ini</p>
+            <p className="text-3xl font-bold">45</p>
+          </div>
+          <div className="bg-gradient-to-br from-orange-500 to-red-500 rounded-xl p-6 text-white">
+            <AlertCircle className="h-8 w-8 mb-2 opacity-80" />
+            <p className="text-sm opacity-90">Stok Menipis</p>
+            <p className="text-3xl font-bold">8</p>
+          </div>
+          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl p-6 text-white">
+            <TrendingUp className="h-8 w-8 mb-2 opacity-80" />
+            <p className="text-sm opacity-90">Pendapatan</p>
+            <p className="text-3xl font-bold">2.5M</p>
+          </div>
+        </div>
+
+        {/* Menu Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {menuItems.map((item, index) => (
             <button
@@ -194,54 +202,79 @@ const AdminHome: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigat
   );
 };
 
-// 2. Halaman Lihat Denah Koperasi - Salsa
+// 1. Denah Koperasi
 const DenahKoperasi: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Denah Koperasi</h1>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Denah Layout Koperasi</h1>
         <div className="border-4 border-blue-300 rounded-xl p-8 bg-blue-50">
-          <div className="grid grid-cols-4 gap-4 mb-8">
-            <div className="col-span-2 bg-cyan-300 p-6 rounded-lg text-center font-bold">Rak Makanan</div>
-            <div className="col-span-2 bg-green-300 p-6 rounded-lg text-center font-bold">Rak Minuman</div>
+          <div className="grid grid-cols-4 gap-4 mb-6">
+            <div className="col-span-2 bg-cyan-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+              <Package className="h-8 w-8 mx-auto mb-2" />
+              Rak Makanan & Snack
+            </div>
+            <div className="col-span-2 bg-green-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+              <Package className="h-8 w-8 mx-auto mb-2" />
+              Rak Minuman
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-yellow-300 p-6 rounded-lg text-center font-bold">Rak Alat Tulis</div>
-            <div className="bg-orange-300 p-6 rounded-lg text-center font-bold">Kasir</div>
-            <div className="bg-purple-300 p-6 rounded-lg text-center font-bold">Pintu Masuk</div>
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="bg-yellow-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+              <Edit className="h-8 w-8 mx-auto mb-2" />
+              Rak Alat Tulis
+            </div>
+            <div className="bg-orange-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+              <DollarSign className="h-8 w-8 mx-auto mb-2" />
+              Meja Kasir
+            </div>
+            <div className="bg-purple-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+              <User className="h-8 w-8 mx-auto mb-2" />
+              Pintu Masuk/Keluar
+            </div>
           </div>
-          <div className="bg-red-300 p-6 rounded-lg text-center font-bold">Area Tunggu</div>
+          <div className="bg-red-400 p-8 rounded-lg text-center font-bold text-white shadow-md">
+            <Users className="h-8 w-8 mx-auto mb-2" />
+            Area Tunggu Pelanggan
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-// 3. Halaman Input Data Barang - Syelsi
+// 2. Input Data Barang
 const InputBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const [formData, setFormData] = useState<FormData>({ kode: '', nama: '', kategori: '' });
+  const [formData, setFormData] = useState({ kode: '', nama: '', kategori: '' });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('Data barang berhasil disimpan!');
+    setFormData({ kode: '', nama: '', kategori: '' });
+  };
 
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Input Data Barang</h1>
-        <form className="space-y-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Input Data Barang Baru</h1>
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Kode Barang</label>
             <input
               type="text"
               value={formData.kode}
               onChange={(e) => setFormData({ ...formData, kode: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               placeholder="Contoh: BRG001"
+              required
             />
           </div>
           <div>
@@ -250,8 +283,9 @@ const InputBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavig
               type="text"
               value={formData.nama}
               onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
-              placeholder="Contoh: Pulpen Biru"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              placeholder="Contoh: Indomie Goreng"
+              required
             />
           </div>
           <div>
@@ -259,15 +293,17 @@ const InputBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavig
             <select
               value={formData.kategori}
               onChange={(e) => setFormData({ ...formData, kategori: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              required
             >
               <option value="">Pilih Kategori</option>
               <option value="makanan">Makanan</option>
               <option value="minuman">Minuman</option>
               <option value="alat-tulis">Alat Tulis</option>
+              <option value="lainnya">Lainnya</option>
             </select>
           </div>
-          <button type="submit" className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-3 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition font-semibold">
+          <button type="submit" className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 rounded-lg hover:from-green-600 hover:to-emerald-600 transition font-semibold">
             Simpan Barang
           </button>
         </form>
@@ -276,25 +312,27 @@ const InputBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavig
   );
 };
 
-// 4. Halaman Cetak Stok - Belum Dibuat
+// 3. Cetak Stok Barang
 const CetakStok: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cetak Stok Barang</h1>
-        <div className="bg-gray-100 p-6 rounded-lg mb-6">
-          <p className="text-gray-700">Fitur ini memungkinkan admin untuk mencetak laporan stok barang secara keseluruhan atau berdasarkan kategori.</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cetak Laporan Stok Barang</h1>
+        <div className="bg-purple-50 p-6 rounded-lg mb-6 border-l-4 border-purple-500">
+          <p className="text-gray-700">Fitur ini memungkinkan admin untuk mencetak laporan stok barang secara keseluruhan atau berdasarkan kategori tertentu.</p>
         </div>
-        <div className="flex gap-4">
-          <button className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button className="p-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+            <Printer className="h-6 w-6" />
             Cetak Semua Stok
           </button>
-          <button className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">
-            Cetak Berdasarkan Kategori
+          <button className="p-6 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg hover:shadow-xl transition flex items-center justify-center gap-2">
+            <Filter className="h-6 w-6" />
+            Cetak Per Kategori
           </button>
         </div>
       </div>
@@ -302,51 +340,89 @@ const CetakStok: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigat
   );
 };
 
-// 5. Halaman Input Detail Barang - Belum Dibuat
+// 4. Input Detail Barang
 const InputDetail: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const [formData, setFormData] = useState({
+    barang: '',
+    stok: '',
+    hargaBeli: '',
+    hargaJual: '',
+    tanggalExp: ''
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('Detail barang berhasil disimpan!');
+  };
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Input Detail Barang</h1>
-        <form className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Kode Barang</label>
-            <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Pilih Barang</label>
+            <select
+              value={formData.barang}
+              onChange={(e) => setFormData({ ...formData, barang: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              required
+            >
               <option value="">Pilih Barang</option>
               <option value="BRG001">Indomie Goreng (BRG001)</option>
               <option value="BRG002">Aqua 600ml (BRG002)</option>
+              <option value="BRG003">Pulpen Standard (BRG003)</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Stok Awal</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Jumlah Stok</label>
             <input
               type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              value={formData.stok}
+              onChange={(e) => setFormData({ ...formData, stok: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
               placeholder="Jumlah stok awal"
+              required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Beli</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Beli (Rp)</label>
             <input
               type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              value={formData.hargaBeli}
+              onChange={(e) => setFormData({ ...formData, hargaBeli: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
               placeholder="Harga beli per unit"
+              required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Jual</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Jual (Rp)</label>
             <input
               type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              value={formData.hargaJual}
+              onChange={(e) => setFormData({ ...formData, hargaJual: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
               placeholder="Harga jual per unit"
+              required
             />
           </div>
-          <button type="submit" className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-3 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition font-semibold">
-            Simpan Detail
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Tanggal Kedaluwarsa</label>
+            <input
+              type="date"
+              value={formData.tanggalExp}
+              onChange={(e) => setFormData({ ...formData, tanggalExp: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+              required
+            />
+          </div>
+          <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg hover:from-orange-600 hover:to-red-600 transition font-semibold">
+            Simpan Detail Barang
           </button>
         </form>
       </div>
@@ -354,41 +430,57 @@ const InputDetail: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavig
   );
 };
 
-// 6. Halaman Stok Tersedia - Belum Dibuat
+// 5. Stok Tersedia
 const StokTersedia: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
   const products: Product[] = [
-    { id: 1, name: 'Indomie Goreng', price: 3500, category: 'Makanan', stock: 50, image: '🍜' },
-    { id: 2, name: 'Aqua 600ml', price: 4000, category: 'Minuman', stock: 100, image: '💧' },
-    { id: 3, name: 'Pulpen Standard', price: 2500, category: 'Alat Tulis', stock: 200, image: '✏️' },
+    { id: 1, code: 'BRG001', name: 'Indomie Goreng', price: 3500, buyPrice: 2800, category: 'Makanan', stock: 50, expiryDate: '2025-12-31', image: '🍜' },
+    { id: 2, code: 'BRG002', name: 'Aqua 600ml', price: 4000, buyPrice: 3200, category: 'Minuman', stock: 100, expiryDate: '2025-11-30', image: '💧' },
+    { id: 3, code: 'BRG003', name: 'Pulpen Standard', price: 2500, buyPrice: 1800, category: 'Alat Tulis', stock: 200, expiryDate: '-', image: '✏️' },
   ];
 
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Daftar Stok Tersedia</h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-800">Daftar Stok Tersedia</h1>
+          <div className="flex gap-2">
+            <button className="px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 flex items-center gap-2">
+              <Search className="h-5 w-5" />
+              Cari
+            </button>
+            <button className="px-4 py-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 flex items-center gap-2">
+              <Filter className="h-5 w-5" />
+              Filter
+            </button>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-blue-400 text-white">
+            <thead className="bg-indigo-500 text-white">
               <tr>
-                <th className="py-3 px-4 text-left">No</th>
+                <th className="py-3 px-4 text-left">Kode</th>
                 <th className="py-3 px-4 text-left">Nama Barang</th>
                 <th className="py-3 px-4 text-left">Kategori</th>
                 <th className="py-3 px-4 text-left">Stok</th>
-                <th className="py-3 px-4 text-left">Harga</th>
+                <th className="py-3 px-4 text-left">Harga Jual</th>
+                <th className="py-3 px-4 text-left">Expired</th>
               </tr>
             </thead>
             <tbody>
               {products.map((product, index) => (
-                <tr key={product.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-gray-100`}>
-                  <td className="py-3 px-4 border-b">{index + 1}</td>
-                  <td className="py-3 px-4 border-b">{product.name}</td>
+                <tr key={product.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-blue-50`}>
+                  <td className="py-3 px-4 border-b">{product.code}</td>
+                  <td className="py-3 px-4 border-b font-medium">{product.name}</td>
                   <td className="py-3 px-4 border-b">{product.category}</td>
-                  <td className="py-3 px-4 border-b">{product.stock}</td>
-                  <td className="py-3 px-4 border-b">Rp {product.price.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium">{product.stock}</span>
+                  </td>
+                  <td className="py-3 px-4 border-b font-semibold text-blue-600">Rp {product.price.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b text-gray-600">{product.expiryDate}</td>
                 </tr>
               ))}
             </tbody>
@@ -399,40 +491,58 @@ const StokTersedia: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavi
   );
 };
 
-// 7. Halaman Stok Habis - Belum Dibuat
+// 6. Stok Habis
 const StokHabis: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
   const products: Product[] = [
-    { id: 7, name: 'Keripik Singkong', price: 6000, category: 'Makanan', stock: 0, image: '🥔' },
-    { id: 8, name: 'Air Mineral', price: 3000, category: 'Minuman', stock: 0, image: '🚰' },
+    { id: 7, code: 'BRG007', name: 'Keripik Singkong', price: 6000, buyPrice: 4500, category: 'Makanan', stock: 0, expiryDate: '2025-10-15', image: '🥔' },
+    { id: 8, code: 'BRG008', name: 'Air Mineral 240ml', price: 3000, buyPrice: 2000, category: 'Minuman', stock: 0, expiryDate: '2025-09-30', image: '🚰' },
   ];
 
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Daftar Stok Habis</h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-800">Daftar Stok Habis</h1>
+          <button 
+            onClick={() => onNavigate('restok')}
+            className="px-4 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 flex items-center gap-2"
+          >
+            <RefreshCw className="h-5 w-5" />
+            Restok Sekarang
+          </button>
+        </div>
+        <div className="bg-red-50 p-4 rounded-lg mb-6 border-l-4 border-red-500">
+          <p className="text-red-800 font-medium">⚠️ Perhatian: Barang-barang berikut sudah habis dan memerlukan restok segera!</p>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-red-400 text-white">
+            <thead className="bg-red-500 text-white">
               <tr>
-                <th className="py-3 px-4 text-left">No</th>
+                <th className="py-3 px-4 text-left">Kode</th>
                 <th className="py-3 px-4 text-left">Nama Barang</th>
                 <th className="py-3 px-4 text-left">Kategori</th>
                 <th className="py-3 px-4 text-left">Stok</th>
                 <th className="py-3 px-4 text-left">Harga</th>
+                <th className="py-3 px-4 text-left">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {products.map((product, index) => (
-                <tr key={product.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-gray-100`}>
-                  <td className="py-3 px-4 border-b">{index + 1}</td>
-                  <td className="py-3 px-4 border-b">{product.name}</td>
+                <tr key={product.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-red-50`}>
+                  <td className="py-3 px-4 border-b">{product.code}</td>
+                  <td className="py-3 px-4 border-b font-medium">{product.name}</td>
                   <td className="py-3 px-4 border-b">{product.category}</td>
-                  <td className="py-3 px-4 border-b text-red-500 font-bold">{product.stock}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="bg-red-200 text-red-800 px-3 py-1 rounded-full font-bold">{product.stock}</span>
+                  </td>
                   <td className="py-3 px-4 border-b">Rp {product.price.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b">
+                    <button className="text-blue-600 hover:text-blue-800 font-medium">Restok</button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -443,42 +553,83 @@ const StokHabis: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigat
   );
 };
 
-// 8. Halaman Riwayat Transaksi Admin - Belum Dibuat
+// 7. Riwayat Transaksi Admin
 const RiwayatTransaksiAdmin: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const transactions: Transaction[] = [
+    { 
+      id: '#TRX001', 
+      date: '2023-10-15 14:30', 
+      customer: 'Ahmad Rizki', 
+      total: 15000, 
+      status: 'completed', 
+      paymentMethod: 'cash',
+      items: [{ name: 'Indomie Goreng', qty: 2, price: 3500 }]
+    },
+    { 
+      id: '#TRX002', 
+      date: '2023-10-15 15:45', 
+      customer: 'Siti Nurhaliza', 
+      total: 22000, 
+      status: 'completed', 
+      paymentMethod: 'qris',
+      items: [{ name: 'Aqua 600ml', qty: 3, price: 4000 }]
+    },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Riwayat Transaksi</h1>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Riwayat Transaksi Admin</h1>
+        <div className="mb-6 flex gap-4">
+          <input
+            type="date"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+          />
+          <select className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+            <option>Semua Metode</option>
+            <option>Tunai</option>
+            <option>QRIS</option>
+          </select>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-teal-400 text-white">
+            <thead className="bg-teal-500 text-white">
               <tr>
                 <th className="py-3 px-4 text-left">ID Transaksi</th>
-                <th className="py-3 px-4 text-left">Tanggal</th>
+                <th className="py-3 px-4 text-left">Tanggal & Waktu</th>
                 <th className="py-3 px-4 text-left">Pelanggan</th>
                 <th className="py-3 px-4 text-left">Total</th>
+                <th className="py-3 px-4 text-left">Metode</th>
                 <th className="py-3 px-4 text-left">Status</th>
+                <th className="py-3 px-4 text-left">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-gray-50">
-                <td className="py-3 px-4 border-b">#TRX001</td>
-                <td className="py-3 px-4 border-b">2023-10-15</td>
-                <td className="py-3 px-4 border-b">Ahmad</td>
-                <td className="py-3 px-4 border-b">Rp 15,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-green-200 text-green-800 px-2 py-1 rounded">Selesai</span></td>
-              </tr>
-              <tr className="bg-white">
-                <td className="py-3 px-4 border-b">#TRX002</td>
-                <td className="py-3 px-4 border-b">2023-10-14</td>
-                <td className="py-3 px-4 border-b">Siti</td>
-                <td className="py-3 px-4 border-b">Rp 22,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-yellow-200 text-yellow-800 px-2 py-1 rounded">Proses</span></td>
-              </tr>
+              {transactions.map((trx, index) => (
+                <tr key={trx.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-teal-50`}>
+                  <td className="py-3 px-4 border-b font-medium">{trx.id}</td>
+                  <td className="py-3 px-4 border-b">{trx.date}</td>
+                  <td className="py-3 px-4 border-b">{trx.customer}</td>
+                  <td className="py-3 px-4 border-b font-semibold text-blue-600">Rp {trx.total.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      trx.paymentMethod === 'cash' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
+                    }`}>
+                      {trx.paymentMethod === 'cash' ? 'Tunai' : 'QRIS'}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="bg-green-200 text-green-800 px-3 py-1 rounded-full text-xs font-medium">Selesai</span>
+                  </td>
+                  <td className="py-3 px-4 border-b">
+                    <button className="text-blue-600 hover:text-blue-800 font-medium">Detail</button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -487,74 +638,120 @@ const RiwayatTransaksiAdmin: React.FC<{ onNavigate: (page: string) => void }> = 
   );
 };
 
-// 9. Halaman Cek Transaksi - Belum Dibuat
+// 8. Cek Transaksi Pelanggan
 const CekTransaksi: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const [searchId, setSearchId] = useState('');
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cek Transaksi</h1>
-        <div className="bg-yellow-100 p-6 rounded-lg mb-6">
-          <p className="text-gray-700">Fitur ini memungkinkan admin untuk melihat detail transaksi berdasarkan ID atau pelanggan.</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cek Transaksi Pelanggan</h1>
+        <div className="bg-yellow-50 p-6 rounded-lg mb-6 border-l-4 border-yellow-500">
+          <p className="text-gray-700">Masukkan ID transaksi atau nama pelanggan untuk melihat detail transaksi.</p>
         </div>
         <div className="flex gap-4 mb-6">
           <input
             type="text"
-            placeholder="Cari ID Transaksi"
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400"
+            value={searchId}
+            onChange={(e) => setSearchId(e.target.value)}
+            placeholder="Cari ID Transaksi atau Nama Pelanggan"
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
           />
-          <button className="px-6 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">
+          <button className="px-6 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition flex items-center gap-2">
+            <Search className="h-5 w-5" />
             Cari
           </button>
         </div>
         <div className="bg-gray-50 p-6 rounded-lg">
           <h3 className="text-xl font-semibold mb-4">Detail Transaksi</h3>
-          <p className="text-gray-700">Tidak ada transaksi yang ditemukan.</p>
+          {searchId ? (
+            <div className="space-y-4">
+              <div className="flex justify-between">
+                <span className="text-gray-600">ID Transaksi:</span>
+                <span className="font-semibold">#TRX001</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Pelanggan:</span>
+                <span className="font-semibold">Ahmad Rizki</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Total:</span>
+                <span className="font-semibold text-blue-600">Rp 15.000</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Status:</span>
+                <span className="bg-green-200 text-green-800 px-3 py-1 rounded-full text-sm">Selesai</span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center py-8">Tidak ada transaksi yang dicari.</p>
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-// 10. Halaman Restok Barang - Belum Dibuat
+// 9. Restok Barang
 const RestokBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const [formData, setFormData] = useState({ barang: '', jumlah: '', catatan: '' });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('Restok berhasil! Stok telah diperbarui.');
+    setFormData({ barang: '', jumlah: '', catatan: '' });
+  };
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Restok Barang</h1>
-        <form className="space-y-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Restok & Update Status Barang</h1>
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Pilih Barang</label>
-            <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-400">
+            <select
+              value={formData.barang}
+              onChange={(e) => setFormData({ ...formData, barang: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500"
+              required
+            >
               <option value="">Pilih Barang</option>
-              <option value="BRG001">Indomie Goreng (BRG001)</option>
-              <option value="BRG002">Aqua 600ml (BRG002)</option>
+              <option value="BRG001">Indomie Goreng (BRG001) - Stok: 50</option>
+              <option value="BRG007">Keripik Singkong (BRG007) - Stok: 0</option>
+              <option value="BRG008">Air Mineral 240ml (BRG008) - Stok: 0</option>
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Jumlah Restok</label>
             <input
               type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-400"
+              value={formData.jumlah}
+              onChange={(e) => setFormData({ ...formData, jumlah: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500"
               placeholder="Jumlah barang yang ditambahkan"
+              required
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Catatan (Opsional)</label>
             <textarea
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-400"
-              placeholder="Catatan tambahan"
+              value={formData.catatan}
+              onChange={(e) => setFormData({ ...formData, catatan: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-lime-500"
+              placeholder="Catatan tambahan tentang restok"
               rows={3}
             />
           </div>
-          <button type="submit" className="w-full bg-gradient-to-r from-lime-400 to-green-400 text-white py-3 rounded-lg hover:from-lime-500 hover:to-green-500 transition font-semibold">
+          <button type="submit" className="w-full bg-gradient-to-r from-lime-500 to-green-500 text-white py-3 rounded-lg hover:from-lime-600 hover:to-green-600 transition font-semibold flex items-center justify-center gap-2">
+            <RefreshCw className="h-5 w-5" />
             Tambah Stok
           </button>
         </form>
@@ -563,22 +760,28 @@ const RestokBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavi
   );
 };
 
-// 11. Halaman Cek Pembayaran - Belum Dibuat
+// 10. Cek Pembayaran
 const CekPembayaran: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const payments = [
+    { id: '#TRX001', date: '2023-10-15', method: 'cash', amount: 15000, status: 'paid', customer: 'Ahmad Rizki' },
+    { id: '#TRX002', date: '2023-10-14', method: 'qris', amount: 22000, status: 'pending', customer: 'Siti Nurhaliza' },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cek Pembayaran</h1>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Cek Pembayaran (Cash / QRIS)</h1>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-emerald-400 text-white">
+            <thead className="bg-emerald-500 text-white">
               <tr>
                 <th className="py-3 px-4 text-left">ID Transaksi</th>
                 <th className="py-3 px-4 text-left">Tanggal</th>
+                <th className="py-3 px-4 text-left">Pelanggan</th>
                 <th className="py-3 px-4 text-left">Metode</th>
                 <th className="py-3 px-4 text-left">Jumlah</th>
                 <th className="py-3 px-4 text-left">Status</th>
@@ -586,28 +789,33 @@ const CekPembayaran: React.FC<{ onNavigate: (page: string) => void }> = ({ onNav
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-gray-50">
-                <td className="py-3 px-4 border-b">#TRX001</td>
-                <td className="py-3 px-4 border-b">2023-10-15</td>
-                <td className="py-3 px-4 border-b">Tunai</td>
-                <td className="py-3 px-4 border-b">Rp 15,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-green-200 text-green-800 px-2 py-1 rounded">Lunas</span></td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700 mr-2">Detail</button>
-                  <button className="text-green-500 hover:text-green-700">Konfirmasi</button>
-                </td>
-              </tr>
-              <tr className="bg-white">
-                <td className="py-3 px-4 border-b">#TRX002</td>
-                <td className="py-3 px-4 border-b">2023-10-14</td>
-                <td className="py-3 px-4 border-b">QRIS</td>
-                <td className="py-3 px-4 border-b">Rp 22,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-yellow-200 text-yellow-800 px-2 py-1 rounded">Menunggu</span></td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700 mr-2">Detail</button>
-                  <button className="text-green-500 hover:text-green-700">Konfirmasi</button>
-                </td>
-              </tr>
+              {payments.map((payment, index) => (
+                <tr key={payment.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-emerald-50`}>
+                  <td className="py-3 px-4 border-b font-medium">{payment.id}</td>
+                  <td className="py-3 px-4 border-b">{payment.date}</td>
+                  <td className="py-3 px-4 border-b">{payment.customer}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="flex items-center gap-2">
+                      {payment.method === 'cash' ? <CreditCard className="h-4 w-4" /> : <QrCode className="h-4 w-4" />}
+                      {payment.method === 'cash' ? 'Tunai' : 'QRIS'}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 border-b font-semibold text-blue-600">Rp {payment.amount.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      payment.status === 'paid' ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800'
+                    }`}>
+                      {payment.status === 'paid' ? 'Lunas' : 'Menunggu'}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 border-b">
+                    <button className="text-blue-600 hover:text-blue-800 font-medium mr-2">Detail</button>
+                    {payment.status === 'pending' && (
+                      <button className="text-green-600 hover:text-green-800 font-medium">Konfirmasi</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -616,22 +824,27 @@ const CekPembayaran: React.FC<{ onNavigate: (page: string) => void }> = ({ onNav
   );
 };
 
-// 12. Halaman Konfirmasi Selesai - Belum Dibuat
+// 11. Konfirmasi Transaksi Selesai
 const KonfirmasiSelesai: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const pendingTransactions = [
+    { id: '#TRX003', date: '2023-10-15', customer: 'Budi Santoso', total: 18000, status: 'completed' },
+    { id: '#TRX004', date: '2023-10-15', customer: 'Ani Wijaya', total: 25000, status: 'completed' },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Konfirmasi Transaksi Selesai</h1>
-        <div className="bg-green-100 p-6 rounded-lg mb-6">
+        <div className="bg-green-50 p-6 rounded-lg mb-6 border-l-4 border-green-500">
           <p className="text-gray-700">Konfirmasikan transaksi yang telah selesai diproses dan diterima oleh pelanggan.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-green-500 text-white">
+            <thead className="bg-green-600 text-white">
               <tr>
                 <th className="py-3 px-4 text-left">ID Transaksi</th>
                 <th className="py-3 px-4 text-left">Tanggal</th>
@@ -642,16 +855,23 @@ const KonfirmasiSelesai: React.FC<{ onNavigate: (page: string) => void }> = ({ o
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-gray-50">
-                <td className="py-3 px-4 border-b">#TRX001</td>
-                <td className="py-3 px-4 border-b">2023-10-15</td>
-                <td className="py-3 px-4 border-b">Ahmad</td>
-                <td className="py-3 px-4 border-b">Rp 15,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-green-200 text-green-800 px-2 py-1 rounded">Selesai</span></td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-green-500 hover:text-green-700 font-medium">Tandai Selesai</button>
-                </td>
-              </tr>
+              {pendingTransactions.map((trx, index) => (
+                <tr key={trx.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-green-50`}>
+                  <td className="py-3 px-4 border-b font-medium">{trx.id}</td>
+                  <td className="py-3 px-4 border-b">{trx.date}</td>
+                  <td className="py-3 px-4 border-b">{trx.customer}</td>
+                  <td className="py-3 px-4 border-b font-semibold text-blue-600">Rp {trx.total.toLocaleString()}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="bg-green-200 text-green-800 px-3 py-1 rounded-full text-xs font-medium">Selesai</span>
+                  </td>
+                  <td className="py-3 px-4 border-b">
+                    <button className="text-green-600 hover:text-green-800 font-medium flex items-center gap-1">
+                      <CheckCircle className="h-4 w-4" />
+                      Tandai Selesai
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -660,81 +880,140 @@ const KonfirmasiSelesai: React.FC<{ onNavigate: (page: string) => void }> = ({ o
   );
 };
 
-// 14. Halaman Laporan Penjualan - Belum Dibuat
+// 12. Laporan Penjualan
 const LaporanPenjualan: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Laporan Penjualan</h1>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-blue-500 text-white p-6 rounded-xl">
-            <h3 className="text-lg font-semibold">Total Transaksi</h3>
-            <p className="text-3xl font-bold">120</p>
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Laporan Penjualan (Untung/Rugi)</h1>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-xl shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Total Transaksi</h3>
+            <p className="text-4xl font-bold">120</p>
+            <p className="text-sm opacity-80 mt-1">Bulan ini</p>
           </div>
-          <div className="bg-indigo-500 text-white p-6 rounded-xl">
-            <h3 className="text-lg font-semibold">Total Pendapatan</h3>
-            <p className="text-3xl font-bold">Rp 2.500.000</p>
+          <div className="bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-xl shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Total Pendapatan</h3>
+            <p className="text-4xl font-bold">2.5M</p>
+            <p className="text-sm opacity-80 mt-1">Bulan ini</p>
           </div>
-          <div className="bg-purple-500 text-white p-6 rounded-xl">
-            <h3 className="text-lg font-semibold">Produk Terlaris</h3>
-            <p className="text-3xl font-bold">Indomie</p>
+          <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-6 rounded-xl shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Total Pembelian</h3>
+            <p className="text-4xl font-bold">1.8M</p>
+            <p className="text-sm opacity-80 mt-1">Modal barang</p>
+          </div>
+          <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-xl shadow-lg">
+            <h3 className="text-lg font-semibold mb-2">Keuntungan Bersih</h3>
+            <p className="text-4xl font-bold">700K</p>
+            <p className="text-sm opacity-80 mt-1">Profit margin: 28%</p>
           </div>
         </div>
-        <div className="bg-gray-100 p-6 rounded-lg">
-          <h3 className="text-xl font-semibold mb-4">Grafik Penjualan</h3>
-          <p className="text-gray-700">Grafik akan ditampilkan di sini.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-gray-50 p-6 rounded-lg">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <TrendingUp className="h-6 w-6 text-green-600" />
+              Produk Terlaris
+            </h3>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Indomie Goreng</span>
+                <span className="font-semibold text-blue-600">450 terjual</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Aqua 600ml</span>
+                <span className="font-semibold text-blue-600">380 terjual</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Pulpen Standard</span>
+                <span className="font-semibold text-blue-600">290 terjual</span>
+              </div>
+            </div>
+          </div>
+          <div className="bg-gray-50 p-6 rounded-lg">
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <BarChart3 className="h-6 w-6 text-blue-600" />
+              Penjualan per Kategori
+            </h3>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Makanan</span>
+                <span className="font-semibold text-blue-600">Rp 1.2M</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Minuman</span>
+                <span className="font-semibold text-blue-600">Rp 850K</span>
+              </div>
+              <div className="flex justify-between items-center p-3 bg-white rounded">
+                <span>Alat Tulis</span>
+                <span className="font-semibold text-blue-600">Rp 450K</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-// 15. Halaman Kelola Akun - Belum Dibuat
+// 13. Kelola Akun Admin
 const KelolaAkun: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const admins = [
+    { id: 1, name: 'Ryo Administra', email: 'ryo@koperasi.sch.id', phone: '08123456789', class: 'XII IPA 1', status: 'active' },
+    { id: 2, name: 'Sari Admin', email: 'sari@koperasi.sch.id', phone: '08198765432', class: 'XII IPS 2', status: 'active' },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Kelola Akun Pengguna</h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-800">Kelola Akun Admin</h1>
+          <button className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 flex items-center gap-2">
+            <Plus className="h-5 w-5" />
+            Tambah Admin
+          </button>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-purple-400 text-white">
+            <thead className="bg-purple-500 text-white">
               <tr>
                 <th className="py-3 px-4 text-left">ID</th>
                 <th className="py-3 px-4 text-left">Nama</th>
                 <th className="py-3 px-4 text-left">Email</th>
-                <th className="py-3 px-4 text-left">Peran</th>
+                <th className="py-3 px-4 text-left">No. HP</th>
+                <th className="py-3 px-4 text-left">Kelas</th>
+                <th className="py-3 px-4 text-left">Status</th>
                 <th className="py-3 px-4 text-left">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="bg-gray-50">
-                <td className="py-3 px-4 border-b">1</td>
-                <td className="py-3 px-4 border-b">Ahmad</td>
-                <td className="py-3 px-4 border-b">ahmad@example.com</td>
-                <td className="py-3 px-4 border-b">user</td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
-                  <button className="text-red-500 hover:text-red-700">Hapus</button>
-                </td>
-              </tr>
-              <tr className="bg-white">
-                <td className="py-3 px-4 border-b">2</td>
-                <td className="py-3 px-4 border-b">Siti</td>
-                <td className="py-3 px-4 border-b">siti@example.com</td>
-                <td className="py-3 px-4 border-b">user</td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700 mr-2">Edit</button>
-                  <button className="text-red-500 hover:text-red-700">Hapus</button>
-                </td>
-              </tr>
+              {admins.map((admin, index) => (
+                <tr key={admin.id} className={`${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-purple-50`}>
+                  <td className="py-3 px-4 border-b">{admin.id}</td>
+                  <td className="py-3 px-4 border-b font-medium">{admin.name}</td>
+                  <td className="py-3 px-4 border-b">{admin.email}</td>
+                  <td className="py-3 px-4 border-b">{admin.phone}</td>
+                  <td className="py-3 px-4 border-b">{admin.class}</td>
+                  <td className="py-3 px-4 border-b">
+                    <span className="bg-green-200 text-green-800 px-3 py-1 rounded-full text-xs font-medium">Aktif</span>
+                  </td>
+                  <td className="py-3 px-4 border-b">
+                    <button className="text-blue-600 hover:text-blue-800 font-medium mr-2">
+                      <Edit className="h-4 w-4 inline" /> Edit
+                    </button>
+                    <button className="text-red-600 hover:text-red-800 font-medium">
+                      <Trash2 className="h-4 w-4 inline" /> Hapus
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -743,169 +1022,127 @@ const KelolaAkun: React.FC<{ onNavigate: (page: string) => void }> = ({ onNaviga
   );
 };
 
-// 16. Halaman Riwayat Aktivitas - Belum Dibuat
-const RiwayatAktivitas: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+// 14. Notifikasi Admin
+const NotifikasiAdmin: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const notifications = [
+    { id: 1, type: 'purchase', title: 'Pembelian Baru', message: 'Transaksi #TRX005 oleh Ahmad Rizki senilai Rp 18.000', time: '5 menit lalu', read: false },
+    { id: 2, type: 'stock', title: 'Stok Menipis', message: 'Keripik Singkong tersisa 3 unit', time: '15 menit lalu', read: false },
+    { id: 3, type: 'payment', title: 'Pembayaran Dikonfirmasi', message: 'Pembayaran QRIS #TRX004 telah dikonfirmasi', time: '1 jam lalu', read: true },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
-      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Riwayat Aktivitas</h1>
+      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold text-gray-800">Notifikasi Admin</h1>
+          <button className="text-blue-600 hover:text-blue-800 font-medium">Tandai Semua Dibaca</button>
+        </div>
         <div className="space-y-4">
-          <div className="bg-gray-100 p-4 rounded-lg">
-            <p className="font-medium">Admin (Ryo) - Login</p>
-            <p className="text-sm text-gray-600">2023-10-15 08:30:00</p>
-          </div>
-          <div className="bg-gray-100 p-4 rounded-lg">
-            <p className="font-medium">Admin (Ryo) - Menambahkan barang Indomie Goreng</p>
-            <p className="text-sm text-gray-600">2023-10-15 09:15:00</p>
-          </div>
-          <div className="bg-gray-100 p-4 rounded-lg">
-            <p className="font-medium">Admin (Ryo) - Melakukan restok terhadap barang Aqua 600ml</p>
-            <p className="text-sm text-gray-600">2023-10-14 14:20:00</p>
-          </div>
+          {notifications.map((notif) => (
+            <div
+              key={notif.id}
+              className={`p-5 rounded-lg border-l-4 ${
+                notif.type === 'purchase' ? 'bg-blue-50 border-blue-500' :
+                notif.type === 'stock' ? 'bg-yellow-50 border-yellow-500' :
+                'bg-green-50 border-green-500'
+              } ${!notif.read ? 'shadow-md' : ''}`}
+            >
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-semibold text-gray-800 flex items-center gap-2">
+                    {notif.type === 'purchase' && <ShoppingCart className="h-5 w-5 text-blue-600" />}
+                    {notif.type === 'stock' && <AlertCircle className="h-5 w-5 text-yellow-600" />}
+                    {notif.type === 'payment' && <CheckCircle className="h-5 w-5 text-green-600" />}
+                    {notif.title}
+                  </h3>
+                  <p className="text-gray-600 mt-1">{notif.message}</p>
+                  <p className="text-sm text-gray-500 mt-2">{notif.time}</p>
+                </div>
+                {!notif.read && (
+                  <span className="bg-blue-500 w-3 h-3 rounded-full"></span>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 };
 
-// 17. Halaman Modifikasi Data Admin - Belum Dibuat
-const ModifikasiDataAdmin: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+// 15. Riwayat Aktivitas Admin
+const RiwayatAktivitas: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const activities: Activity[] = [
+    { id: '1', admin: 'Ryo Administra', action: 'Login ke sistem', timestamp: '2023-10-15 08:30:00' },
+    { id: '2', admin: 'Ryo Administra', action: 'Menambahkan barang: Indomie Goreng', timestamp: '2023-10-15 09:15:00' },
+    { id: '3', admin: 'Sari Admin', action: 'Melakukan restok: Aqua 600ml (+50 unit)', timestamp: '2023-10-15 10:20:00' },
+    { id: '4', admin: 'Ryo Administra', action: 'Mengubah harga: Pulpen Standard (Rp 2.000 → Rp 2.500)', timestamp: '2023-10-15 11:45:00' },
+    { id: '5', admin: 'Sari Admin', action: 'Menghapus barang: Kerupuk Bawang', timestamp: '2023-10-15 13:30:00' },
+  ];
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+        <ArrowLeft className="h-5 w-5 mr-2" />
+        Kembali
+      </button>
+      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Riwayat Aktivitas Admin</h1>
+        <div className="mb-6 flex gap-4">
+          <input
+            type="date"
+            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500"
+          />
+          <select className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500">
+            <option>Semua Admin</option>
+            <option>Ryo Administra</option>
+            <option>Sari Admin</option>
+          </select>
+        </div>
+        <div className="space-y-4">
+          {activities.map((activity) => (
+            <div key={activity.id} className="bg-gray-50 p-5 rounded-lg border-l-4 border-gray-400 hover:shadow-md transition">
+              <div className="flex items-center gap-3 mb-2">
+                <Clock className="h-5 w-5 text-gray-600" />
+                <span className="font-semibold text-gray-800">{activity.admin}</span>
+              </div>
+              <p className="text-gray-700 ml-8">{activity.action}</p>
+              <p className="text-sm text-gray-500 ml-8 mt-1">{activity.timestamp}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// 16. Modifikasi Data Admin
+const ModifikasiDataAdmin: React.FC<{ user: User | null; onNavigate: (page: string) => void }> = ({ user, onNavigate }) => {
+  const [formData, setFormData] = useState({
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    class: user?.class || '',
+    password: ''
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('Data admin berhasil diperbarui!');
+  };
+
+  return (
+    <div className="p-6">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Modifikasi Data Admin</h1>
-        <form className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Nama Admin</label>
-            <input
-              type="text"
-              defaultValue="Ryo"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              defaultValue="ryo@admin.com"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
-            <input
-              type="password"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400"
-              placeholder="Kosongkan jika tidak ingin mengubah"
-            />
-          </div>
-          <button type="submit" className="w-full bg-gradient-to-r from-cyan-400 to-blue-400 text-white py-3 rounded-lg hover:from-cyan-500 hover:to-blue-500 transition font-semibold">
-            Simpan Perubahan
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-// 18. Halaman Masuk Pengguna - Navisa
-const LoginUser: React.FC<{ 
-  onLogin: (user: User) => void; 
-  onNavigate: (page: string) => void 
-}> = ({ onLogin, onNavigate }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email && password) {
-      onLogin({ name: email.split('@')[0], role: 'user', id: '2' });
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="bg-cyan-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <ShoppingCart className="h-10 w-10 text-white" />
-          </div>
-          <h2 className="text-3xl font-bold text-gray-800">Masuk Pengguna</h2>
-          <p className="text-gray-600 mt-2">Belanja di koperasi sekolah</p>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent"
-              placeholder="nama@email.com"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent"
-              placeholder="Masukkan password"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-gradient-to-r from-cyan-400 to-blue-400 text-white py-3 rounded-lg hover:from-cyan-500 hover:to-blue-500 transition font-semibold shadow-lg"
-          >
-            Masuk
-          </button>
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate('register')}
-              className="text-blue-500 hover:text-blue-600 font-medium"
-            >
-              Belum punya akun? Daftar di sini
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-// 19. Halaman Register Pengguna - Belum Dibuat
-const RegisterUser: React.FC<{ 
-  onLogin: (user: User) => void; 
-  onNavigate: (page: string) => void 
-}> = ({ onLogin, onNavigate }) => {
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Simulasi registrasi sukses
-    onLogin({ name: formData.name, role: 'user', id: '3' });
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-100 to-blue-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="bg-green-400 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <User className="h-10 w-10 text-white" />
-          </div>
-          <h2 className="text-3xl font-bold text-gray-800">Daftar Pengguna</h2>
-          <p className="text-gray-600 mt-2">Buat akun untuk belanja</p>
-        </div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
@@ -913,8 +1150,8 @@ const RegisterUser: React.FC<{
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-400"
-              placeholder="Nama Anda"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              required
             />
           </div>
           <div>
@@ -923,570 +1160,122 @@ const RegisterUser: React.FC<{
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-400"
-              placeholder="nama@email.com"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Nomor HP</label>
+            <input
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              placeholder="08xxxxxxxxxx"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Kelas & Jurusan</label>
+            <input
+              type="text"
+              value={formData.class}
+              onChange={(e) => setFormData({ ...formData, class: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              placeholder="Contoh: XII IPA 1"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
             <input
               type="password"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-400"
-              placeholder="Buat password"
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
+              placeholder="Kosongkan jika tidak ingin mengubah"
             />
           </div>
-          <button
-            type="submit"
-            className="w-full bg-gradient-to-r from-green-400 to-emerald-400 text-white py-3 rounded-lg hover:from-green-500 hover:to-emerald-500 transition font-semibold shadow-lg"
-          >
-            Daftar
+          <button type="submit" className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white py-3 rounded-lg hover:from-cyan-600 hover:to-blue-600 transition font-semibold">
+            Simpan Perubahan
           </button>
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate('login-user')}
-              className="text-cyan-500 hover:text-cyan-600 font-medium"
-            >
-              Sudah punya akun? Masuk di sini
-            </button>
-          </div>
         </form>
       </div>
     </div>
   );
 };
 
-// 20. Halaman Katalog Produk - Naurah
-const KatalogProduk: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const products: Product[] = [
-    { id: 1, name: 'Indomie Goreng', price: 3500, category: 'Makanan', stock: 50, image: '🍜' },
-    { id: 2, name: 'Aqua 600ml', price: 4000, category: 'Minuman', stock: 100, image: '💧' },
-    { id: 3, name: 'Pulpen Standard', price: 2500, category: 'Alat Tulis', stock: 200, image: '✏️' },
-    { id: 4, name: 'Chitato', price: 8000, category: 'Makanan', stock: 30, image: '🥔' },
-    { id: 5, name: 'Teh Pucuk', price: 5000, category: 'Minuman', stock: 75, image: '🍵' },
-    { id: 6, name: 'Buku Tulis', price: 7000, category: 'Alat Tulis', stock: 40, image: '📓' },
-  ];
-
-  return (
-    <div className="p-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Katalog Produk</h1>
-          <div className="flex gap-4 mb-4">
-            <button onClick={() => onNavigate('search')} className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200">
-              <Search className="h-5 w-5" />
-              Cari Barang
-            </button>
-            <button onClick={() => onNavigate('filter')} className="flex items-center gap-2 px-4 py-2 bg-cyan-100 text-cyan-600 rounded-lg hover:bg-cyan-200">
-              <Filter className="h-5 w-5" />
-              Filter Harga
-            </button>
-          </div>
-          <div className="flex gap-3">
-            <button onClick={() => onNavigate('kategori-makanan')} className="px-4 py-2 bg-gradient-to-r from-orange-400 to-red-400 text-white rounded-lg hover:shadow-lg transition">
-              Makanan
-            </button>
-            <button onClick={() => onNavigate('kategori-alat-tulis')} className="px-4 py-2 bg-gradient-to-r from-blue-400 to-indigo-400 text-white rounded-lg hover:shadow-lg transition">
-              Alat Tulis
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition p-6">
-              <div className="text-6xl text-center mb-4">{product.image}</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h3>
-              <p className="text-gray-600 mb-2">{product.category}</p>
-              <p className="text-2xl font-bold text-blue-500 mb-2">Rp {product.price.toLocaleString()}</p>
-              <p className="text-sm text-gray-500 mb-4">Stok: {product.stock}</p>
-              <button onClick={() => onNavigate('pilih-item')} className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-2 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-                Pilih Item
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 21. Halaman Pilih Item - Belum Dibuat
-const PilihItem: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Detail Barang</h1>
-        <div className="flex gap-8">
-          <div className="text-6xl">🍜</div>
-          <div>
-            <h2 className="text-2xl font-bold text-gray-800">Indomie Goreng</h2>
-            <p className="text-gray-600 mb-2">Makanan</p>
-            <p className="text-3xl font-bold text-blue-500 mb-4">Rp 3.500</p>
-            <p className="text-gray-700 mb-6">Stok Tersedia: 50</p>
-            <div className="flex items-center gap-4">
-              <label className="text-gray-700">Jumlah:</label>
-              <input
-                type="number"
-                min="1"
-                max="50"
-                defaultValue="1"
-                className="w-20 px-3 py-2 border border-gray-300 rounded-lg"
-              />
-              <button className="px-6 py-2 bg-gradient-to-r from-blue-400 to-cyan-400 text-white rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-                Tambah ke Keranjang
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 22. Halaman Keranjang Belanja - Belum Dibuat
-const KeranjangBelanja: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Keranjang Belanja</h1>
-        <div className="space-y-4 mb-6">
-          <div className="flex justify-between items-center p-4 border-b">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">🍜</div>
-              <div>
-                <h3 className="font-semibold">Indomie Goreng</h3>
-                <p className="text-gray-600">Jumlah: 2</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-lg font-bold">Rp 7.000</span>
-              <button className="text-red-500 hover:text-red-700">Hapus</button>
-            </div>
-          </div>
-          <div className="flex justify-between items-center p-4 border-b">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">✏️</div>
-              <div>
-                <h3 className="font-semibold">Pulpen Standard</h3>
-                <p className="text-gray-600">Jumlah: 1</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-lg font-bold">Rp 2.500</span>
-              <button className="text-red-500 hover:text-red-700">Hapus</button>
-            </div>
-          </div>
-        </div>
-        <div className="flex justify-between items-center text-xl font-bold border-t pt-4">
-          <span>Total:</span>
-          <span className="text-blue-500">Rp 9.500</span>
-        </div>
-        <button 
-          onClick={() => onNavigate('checkout')}
-          className="w-full mt-6 bg-gradient-to-r from-green-400 to-emerald-400 text-white py-3 rounded-lg hover:from-green-500 hover:to-emerald-500 transition font-semibold"
-        >
-          Checkout
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// 23. Halaman Checkout - Belum Dibuat
-const Checkout: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('keranjang')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-6">Checkout</h1>
-          <div className="space-y-4 mb-6">
-            <div className="flex justify-between">
-              <span>Indomie Goreng x2</span>
-              <span>Rp 7.000</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Pulpen Standard x1</span>
-              <span>Rp 2.500</span>
-            </div>
-            <div className="border-t pt-4 flex justify-between font-bold text-lg">
-              <span>Total</span>
-              <span className="text-blue-500">Rp 9.500</span>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Metode Pembayaran</h2>
-          <div className="space-y-4">
-            <div className="p-4 border-2 border-blue-300 rounded-lg bg-blue-50">
-              <h3 className="font-semibold text-blue-700">Tunai</h3>
-              <p className="text-gray-600">Bayar langsung di kasir</p>
-            </div>
-            <div className="p-4 border border-gray-300 rounded-lg hover:border-cyan-400">
-              <h3 className="font-semibold text-gray-800">QRIS</h3>
-              <p className="text-gray-600">Scan QR untuk pembayaran</p>
-              <div className="mt-2 bg-gray-200 border-2 border-dashed rounded-xl w-32 h-32 mx-auto" />
-            </div>
-            <button 
-              onClick={() => onNavigate('konfirmasi-pembayaran')}
-              className="w-full mt-6 bg-gradient-to-r from-green-400 to-emerald-400 text-white py-3 rounded-lg hover:from-green-500 hover:to-emerald-500 transition font-semibold"
-            >
-              Konfirmasi Pembayaran
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 24. Halaman Konfirmasi Pembayaran - Belum Dibuat
-const KonfirmasiPembayaran: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md text-center">
-        <div className="bg-green-500 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-          <CheckCircle className="h-10 w-10 text-white" />
-        </div>
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">Pembayaran Berhasil!</h1>
-        <p className="text-gray-600 mb-8">
-          Transaksi Anda telah berhasil diproses. Terima kasih telah berbelanja di Koperasi Sekolah.
-        </p>
-        <button
-          onClick={() => onNavigate('catalog')}
-          className="w-full bg-gradient-to-r from-green-400 to-emerald-400 text-white py-3 rounded-lg hover:from-green-500 hover:to-emerald-500 transition font-semibold shadow-lg"
-        >
-          Belanja Lagi
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// 25. Halaman Profil Pengguna - Belum Dibuat
-const ProfilPengguna: React.FC<{ 
-  user: User | null; 
-  onNavigate: (page: string) => void 
-}> = ({ user, onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Profil Saya</h1>
-        <div className="flex items-center gap-6 mb-8">
-          <div className="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
-          <div>
-            <h2 className="text-xl font-semibold">{user?.name}</h2>
-            <p className="text-gray-600">{user?.role}</p>
-          </div>
-        </div>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-            <p className="p-2 bg-gray-100 rounded-lg">{user?.name}</p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <p className="p-2 bg-gray-100 rounded-lg">{user?.id}@example.com</p>
-          </div>
-          <button className="w-full mt-4 bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-2 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-            Edit Profil
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 26. Halaman Riwayat Transaksi Pengguna - Belum Dibuat
-const RiwayatTransaksiPengguna: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('profil')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Riwayat Transaksi Saya</h1>
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white rounded-lg overflow-hidden">
-            <thead className="bg-teal-400 text-white">
-              <tr>
-                <th className="py-3 px-4 text-left">ID Transaksi</th>
-                <th className="py-3 px-4 text-left">Tanggal</th>
-                <th className="py-3 px-4 text-left">Total</th>
-                <th className="py-3 px-4 text-left">Status</th>
-                <th className="py-3 px-4 text-left">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="bg-gray-50">
-                <td className="py-3 px-4 border-b">#TRX001</td>
-                <td className="py-3 px-4 border-b">2023-10-15</td>
-                <td className="py-3 px-4 border-b">Rp 15,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-green-200 text-green-800 px-2 py-1 rounded">Selesai</span></td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700">Detail</button>
-                </td>
-              </tr>
-              <tr className="bg-white">
-                <td className="py-3 px-4 border-b">#TRX002</td>
-                <td className="py-3 px-4 border-b">2023-10-14</td>
-                <td className="py-3 px-4 border-b">Rp 22,000</td>
-                <td className="py-3 px-4 border-b"><span className="bg-yellow-200 text-yellow-800 px-2 py-1 rounded">Proses</span></td>
-                <td className="py-3 px-4 border-b">
-                  <button className="text-blue-500 hover:text-blue-700">Detail</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 27. Halaman Pencarian Barang - Belum Dibuat
-const PencarianBarang: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const [query, setQuery] = useState('');
-  const products: Product[] = [
-    { id: 1, name: 'Indomie Goreng', price: 3500, category: 'Makanan', stock: 50, image: '🍜' },
-    { id: 2, name: 'Aqua 600ml', price: 4000, category: 'Minuman', stock: 100, image: '💧' },
-  ];
-
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Cari Barang</h1>
-          <div className="flex gap-4">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nama barang..."
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
-            />
-            <button className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">
-              Cari
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.filter(p => p.name.toLowerCase().includes(query.toLowerCase())).map((product) => (
-            <div key={product.id} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition p-6">
-              <div className="text-6xl text-center mb-4">{product.image}</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h3>
-              <p className="text-gray-600 mb-2">{product.category}</p>
-              <p className="text-2xl font-bold text-blue-500 mb-2">Rp {product.price.toLocaleString()}</p>
-              <p className="text-sm text-gray-500 mb-4">Stok: {product.stock}</p>
-              <button onClick={() => onNavigate('pilih-item')} className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-2 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-                Pilih Item
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 28. Halaman Filter Harga - Belum Dibuat
-const FilterHarga: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Filter Harga</h1>
-        <div className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Minimum</label>
-            <input
-              type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400"
-              placeholder="Rp 0"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Harga Maksimum</label>
-            <input
-              type="number"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-400"
-              placeholder="Rp 100.000"
-            />
-          </div>
-          <button className="w-full bg-gradient-to-r from-cyan-400 to-blue-400 text-white py-3 rounded-lg hover:from-cyan-500 hover:to-blue-500 transition font-semibold">
-            Terapkan Filter
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 29. Halaman Kategori Makanan - Belum Dibuat
-const KategoriMakanan: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const products: Product[] = [
-    { id: 1, name: 'Indomie Goreng', price: 3500, category: 'Makanan', stock: 50, image: '🍜' },
-    { id: 4, name: 'Chitato', price: 8000, category: 'Makanan', stock: 30, image: '🥔' },
-  ];
-
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Kategori: Makanan</h1>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition p-6">
-              <div className="text-6xl text-center mb-4">{product.image}</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h3>
-              <p className="text-gray-600 mb-2">{product.category}</p>
-              <p className="text-2xl font-bold text-blue-500 mb-2">Rp {product.price.toLocaleString()}</p>
-              <p className="text-sm text-gray-500 mb-4">Stok: {product.stock}</p>
-              <button onClick={() => onNavigate('pilih-item')} className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-2 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-                Pilih Item
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 30. Halaman Kategori Alat Tulis - Belum Dibuat
-const KategoriAlatTulis: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  const products: Product[] = [
-    { id: 3, name: 'Pulpen Standard', price: 2500, category: 'Alat Tulis', stock: 200, image: '✏️' },
-    { id: 6, name: 'Buku Tulis', price: 7000, category: 'Alat Tulis', stock: 40, image: '📓' },
-  ];
-
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('catalog')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-7xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-6">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Kategori: Alat Tulis</h1>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => (
-            <div key={product.id} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition p-6">
-              <div className="text-6xl text-center mb-4">{product.image}</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h3>
-              <p className="text-gray-600 mb-2">{product.category}</p>
-              <p className="text-2xl font-bold text-blue-500 mb-2">Rp {product.price.toLocaleString()}</p>
-              <p className="text-sm text-gray-500 mb-4">Stok: {product.stock}</p>
-              <button onClick={() => onNavigate('pilih-item')} className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-2 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition">
-                Pilih Item
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 31. Halaman Notifikasi Admin - Belum Dibuat
-const NotifikasiAdmin: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
-  return (
-    <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
-        <ArrowLeft className="h-5 w-5 mr-2" />
-        Kembali
-      </button>
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Notifikasi</h1>
-        <div className="space-y-4">
-          <div className="bg-yellow-100 p-4 rounded-lg border-l-4 border-yellow-500">
-            <h3 className="font-semibold">Stok Habis</h3>
-            <p>Barang "Keripik Singkong" telah habis.</p>
-          </div>
-          <div className="bg-blue-100 p-4 rounded-lg border-l-4 border-blue-500">
-            <h3 className="font-semibold">Transaksi Baru</h3>
-            <p>Transaksi #TRX003 telah dibuat oleh pelanggan Siti.</p>
-          </div>
-          <div className="bg-green-100 p-4 rounded-lg border-l-4 border-green-500">
-            <h3 className="font-semibold">Pembayaran Dikonfirmasi</h3>
-            <p>Pembayaran untuk transaksi #TRX002 telah dikonfirmasi.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// 32. Halaman Pengaturan Umum - Belum Dibuat
+// 17. Pengaturan Umum
 const PengaturanUmum: React.FC<{ onNavigate: (page: string) => void }> = ({ onNavigate }) => {
+  const [settings, setSettings] = useState({
+    storeName: 'Koperasi Sekolah',
+    description: 'Koperasi sekolah untuk siswa dan staf',
+    address: 'Jl. Pendidikan No. 1, Singosari',
+    phone: '(0341) 123456',
+    operatingHours: '07:00 - 15:00'
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert('Pengaturan berhasil disimpan!');
+  };
+
   return (
     <div className="p-6">
-      <button onClick={() => onNavigate('admin-home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
+      <button onClick={() => onNavigate('home')} className="mb-4 flex items-center text-blue-500 hover:text-blue-600">
         <ArrowLeft className="h-5 w-5 mr-2" />
         Kembali
       </button>
       <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-6">Pengaturan Umum</h1>
-        <div className="space-y-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Pengaturan Umum Koperasi</h1>
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Nama Toko</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Nama Koperasi</label>
             <input
               type="text"
-              defaultValue="Koperasi Sekolah"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              value={settings.storeName}
+              onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Deskripsi Toko</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
             <textarea
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
+              value={settings.description}
+              onChange={(e) => setSettings({ ...settings, description: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               rows={3}
-              defaultValue="Koperasi sekolah untuk siswa dan staf"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
             <input
               type="text"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400"
-              defaultValue="Jl. Pendidikan No. 1, Singosari"
+              value={settings.address}
+              onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <button className="w-full bg-gradient-to-r from-blue-400 to-cyan-400 text-white py-3 rounded-lg hover:from-blue-500 hover:to-cyan-500 transition font-semibold">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+            <input
+              type="tel"
+              value={settings.phone}
+              onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Jam Operasional</label>
+            <input
+              type="text"
+              value={settings.operatingHours}
+              onChange={(e) => setSettings({ ...settings, operatingHours: e.target.value })}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-3 rounded-lg hover:from-blue-600 hover:to-cyan-600 transition font-semibold">
             Simpan Pengaturan
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );
@@ -1494,239 +1283,71 @@ const PengaturanUmum: React.FC<{ onNavigate: (page: string) => void }> = ({ onNa
 
 // Main App Component
 const App: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<string>('login-admin');
+  const [currentPage, setCurrentPage] = useState<string>('login');
   const [user, setUser] = useState<User | null>(null);
 
   const handleLogin = (userData: User) => {
     setUser(userData);
-    setCurrentPage(userData.role === 'admin' ? 'admin-home' : 'catalog');
+    setCurrentPage('home');
   };
 
   const handleLogout = () => {
     setUser(null);
-    setCurrentPage('login-admin');
+    setCurrentPage('login');
   };
 
   const renderPage = () => {
+    if (!user) {
+      return <LoginAdmin onLogin={handleLogin} />;
+    }
+
     switch (currentPage) {
-      case 'login-admin':
-        return <LoginAdmin onLogin={handleLogin} />;
-      case 'login-user':
-        return <LoginUser onLogin={handleLogin} onNavigate={setCurrentPage} />;
-      case 'register':
-        return <RegisterUser onLogin={handleLogin} onNavigate={setCurrentPage} />;
-      case 'admin-home':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <AdminHome onNavigate={setCurrentPage} />
-          </>
-        );
+      case 'home':
+        return <AdminHome onNavigate={setCurrentPage} />;
       case 'denah':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <DenahKoperasi onNavigate={setCurrentPage} />
-          </>
-        );
+        return <DenahKoperasi onNavigate={setCurrentPage} />;
       case 'input-barang':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <InputBarang onNavigate={setCurrentPage} />
-          </>
-        );
+        return <InputBarang onNavigate={setCurrentPage} />;
       case 'cetak-stok':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <CetakStok onNavigate={setCurrentPage} />
-          </>
-        );
+        return <CetakStok onNavigate={setCurrentPage} />;
       case 'input-detail':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <InputDetail onNavigate={setCurrentPage} />
-          </>
-        );
+        return <InputDetail onNavigate={setCurrentPage} />;
       case 'stok-tersedia':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <StokTersedia onNavigate={setCurrentPage} />
-          </>
-        );
+        return <StokTersedia onNavigate={setCurrentPage} />;
       case 'stok-habis':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <StokHabis onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'riwayat-admin':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <RiwayatTransaksiAdmin onNavigate={setCurrentPage} />
-          </>
-        );
+        return <StokHabis onNavigate={setCurrentPage} />;
+      case 'riwayat-transaksi':
+        return <RiwayatTransaksiAdmin onNavigate={setCurrentPage} />;
       case 'cek-transaksi':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <CekTransaksi onNavigate={setCurrentPage} />
-          </>
-        );
+        return <CekTransaksi onNavigate={setCurrentPage} />;
       case 'restok':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <RestokBarang onNavigate={setCurrentPage} />
-          </>
-        );
+        return <RestokBarang onNavigate={setCurrentPage} />;
       case 'cek-pembayaran':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <CekPembayaran onNavigate={setCurrentPage} />
-          </>
-        );
+        return <CekPembayaran onNavigate={setCurrentPage} />;
       case 'konfirmasi':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KonfirmasiSelesai onNavigate={setCurrentPage} />
-          </>
-        );
+        return <KonfirmasiSelesai onNavigate={setCurrentPage} />;
       case 'laporan':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <LaporanPenjualan onNavigate={setCurrentPage} />
-          </>
-        );
+        return <LaporanPenjualan onNavigate={setCurrentPage} />;
       case 'kelola-akun':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KelolaAkun onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'riwayat-aktivitas':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <RiwayatAktivitas onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'modifikasi-admin':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <ModifikasiDataAdmin onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'catalog':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KatalogProduk onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'pilih-item':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <PilihItem onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'keranjang':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KeranjangBelanja onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'checkout':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <Checkout onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'konfirmasi-pembayaran':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KonfirmasiPembayaran onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'profil':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <ProfilPengguna user={user} onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'riwayat-user':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <RiwayatTransaksiPengguna onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'search':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <PencarianBarang onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'filter':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <FilterHarga onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'kategori-makanan':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KategoriMakanan onNavigate={setCurrentPage} />
-          </>
-        );
-      case 'kategori-alat-tulis':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <KategoriAlatTulis onNavigate={setCurrentPage} />
-          </>
-        );
+        return <KelolaAkun onNavigate={setCurrentPage} />;
       case 'notifications':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <NotifikasiAdmin onNavigate={setCurrentPage} />
-          </>
-        );
+        return <NotifikasiAdmin onNavigate={setCurrentPage} />;
+      case 'riwayat-aktivitas':
+        return <RiwayatAktivitas onNavigate={setCurrentPage} />;
+      case 'modifikasi-data':
+        return <ModifikasiDataAdmin user={user} onNavigate={setCurrentPage} />;
       case 'settings':
-        return (
-          <>
-            <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
-            <PengaturanUmum onNavigate={setCurrentPage} />
-          </>
-        );
+        return <PengaturanUmum onNavigate={setCurrentPage} />;
       default:
-        return <LoginAdmin onLogin={handleLogin} />;
+        return <AdminHome onNavigate={setCurrentPage} />;
     }
   };
 
   return (
-    <Layout user={user} onLogout={handleLogout}>
-      {renderPage()}
-    </Layout>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50">
+      <Navbar user={user} onLogout={handleLogout} onNavigate={setCurrentPage} />
+      <main>{renderPage()}</main>
+    </div>
   );
 };
 
